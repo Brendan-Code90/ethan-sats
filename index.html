@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SATs Grind — Ethan's Study Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Achievement popup -->
+    <div id="achievement-popup" class="achievement-popup hidden">
+        <div class="achievement-content">
+            <div class="achievement-icon" id="achievement-icon"></div>
+            <h2 id="achievement-title"></h2>
+            <p id="achievement-desc"></p>
+            <button onclick="closeAchievement()" class="btn btn-primary">Nice! 🔥</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-page="dashboard" onclick="navigateTo('dashboard')">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-btn" data-page="subjects" onclick="navigateTo('subjects')">
+            <span class="nav-icon">📚</span>
+            <span class="nav-label">Study</span>
+        </button>
+        <button class="nav-btn" data-page="review" onclick="navigateTo('review')">
+            <span class="nav-icon">🔄</span>
+            <span class="nav-label">Review</span>
+        </button>
+        <button class="nav-btn" data-page="achievements" onclick="navigateTo('achievements')">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-label">Awards</span>
+        </button>
+        <button class="nav-btn" data-page="stats" onclick="navigateTo('stats')">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Stats</span>
+        </button>
+    </nav>
+
+    <!-- Theme toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+        <span id="theme-icon">☀️</span>
+    </button>
+
+    <!-- PAGES -->
+
+    <!-- Dashboard -->
+    <div id="page-dashboard" class="page active">
+        <div class="page-header">
+            <h1>Hey Ethan 👊</h1>
+            <p class="subtitle" id="dash-greeting"></p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card accent-purple">
+                <div class="stat-value" id="dash-xp">0</div>
+                <div class="stat-label">XP</div>
+            </div>
+            <div class="stat-card accent-blue">
+                <div class="stat-value" id="dash-level">1</div>
+                <div class="stat-label">Level</div>
+            </div>
+            <div class="stat-card accent-orange">
+                <div class="stat-value" id="dash-streak">0</div>
+                <div class="stat-label">Day Streak 🔥</div>
+            </div>
+        </div>
+
+        <div class="xp-bar-container">
+            <div class="xp-bar-label">
+                <span id="xp-current">0</span> / <span id="xp-needed">100</span> XP to Level <span id="next-level">2</span>
+            </div>
+            <div class="xp-bar">
+                <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="section-title">Quick Start</div>
+        <div class="quick-start">
+            <button class="subject-btn maths" onclick="startQuickQuiz('maths')">
+                <span class="subject-icon">🔢</span>
+                <span>Maths</span>
+            </button>
+            <button class="subject-btn reading" onclick="startQuickQuiz('reading')">
+                <span class="subject-icon">📖</span>
+                <span>Reading</span>
+            </button>
+            <button class="subject-btn gps" onclick="startQuickQuiz('gps')">
+                <span class="subject-icon">✏️</span>
+                <span>GPS</span>
+            </button>
+        </div>
+
+        <div class="section-title">Recent Activity</div>
+        <div id="recent-activity" class="recent-activity">
+            <p class="empty-state">No activity yet — let's get started! 💪</p>
+        </div>
+    </div>
+
+    <!-- Subjects -->
+    <div id="page-subjects" class="page">
+        <div class="page-header">
+            <h1>Choose Your Subject 📚</h1>
+            <p class="subtitle">Pick a topic and let's grind</p>
+        </div>
+
+        <div class="subject-section">
+            <h2 class="subject-heading">🔢 Maths</h2>
+            <div class="topic-grid" id="maths-topics"></div>
+        </div>
+
+        <div class="subject-section">
+            <h2 class="subject-heading">📖 Reading</h2>
+            <div class="topic-grid" id="reading-topics"></div>
+        </div>
+
+        <div class="subject-section">
+            <h2 class="subject-heading">✏️ Grammar, Punctuation & Spelling</h2>
+            <div class="topic-grid" id="gps-topics"></div>
+        </div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="page-quiz" class="page">
+        <div class="quiz-header">
+            <button class="btn-back" onclick="exitQuiz()">← Back</button>
+            <div class="quiz-progress">
+                <span id="quiz-progress-text">1 / 10</span>
+                <div class="quiz-progress-bar">
+                    <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                </div>
+            </div>
+            <div class="quiz-xp" id="quiz-xp">+0 XP</div>
+        </div>
+
+        <!-- Reading passage (shown only for reading questions) -->
+        <div id="reading-passage-container" class="reading-passage-container hidden">
+            <div class="reading-passage" id="reading-passage"></div>
+            <button class="btn btn-secondary toggle-passage" id="toggle-passage-btn" onclick="togglePassage()">Hide Passage</button>
+        </div>
+
+        <div class="question-container">
+            <div class="question-number" id="question-number">Question 1</div>
+            <div class="question-text" id="question-text"></div>
+
+            <div id="answer-area"></div>
+
+            <div id="feedback-area" class="feedback-area hidden">
+                <div class="feedback-icon" id="feedback-icon"></div>
+                <div class="feedback-text" id="feedback-text"></div>
+                <div class="feedback-explanation" id="feedback-explanation"></div>
+            </div>
+
+            <div class="question-actions">
+                <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">Check Answer</button>
+                <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Complete -->
+    <div id="page-quiz-complete" class="page">
+        <div class="quiz-complete">
+            <div class="complete-icon" id="complete-icon">🎉</div>
+            <h1 id="complete-title">Session Complete!</h1>
+            <p class="complete-subtitle" id="complete-subtitle"></p>
+
+            <div class="complete-stats">
+                <div class="complete-stat">
+                    <div class="complete-stat-value" id="complete-correct">0</div>
+                    <div class="complete-stat-label">Correct</div>
+                </div>
+                <div class="complete-stat">
+                    <div class="complete-stat-value" id="complete-total">0</div>
+                    <div class="complete-stat-label">Questions</div>
+                </div>
+                <div class="complete-stat">
+                    <div class="complete-stat-value" id="complete-xp">0</div>
+                    <div class="complete-stat-label">XP Earned</div>
+                </div>
+            </div>
+
+            <div class="complete-actions">
+                <button class="btn btn-primary" onclick="navigateTo('subjects')">Keep Going 💪</button>
+                <button class="btn btn-secondary" onclick="navigateTo('dashboard')">Back Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review -->
+    <div id="page-review" class="page">
+        <div class="page-header">
+            <h1>Review Mode 🔄</h1>
+            <p class="subtitle">Practice the ones you missed</p>
+        </div>
+        <div id="review-content"></div>
+    </div>
+
+    <!-- Achievements -->
+    <div id="page-achievements" class="page">
+        <div class="page-header">
+            <h1>Achievements 🏆</h1>
+            <p class="subtitle">Flex your progress</p>
+        </div>
+        <div id="achievements-list" class="achievements-grid"></div>
+    </div>
+
+    <!-- Stats -->
+    <div id="page-stats" class="page">
+        <div class="page-header">
+            <h1>Your Stats 📊</h1>
+            <p class="subtitle">Watch yourself level up</p>
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-card accent-purple">
+                <div class="stat-value" id="stats-total-q">0</div>
+                <div class="stat-label">Questions Answered</div>
+            </div>
+            <div class="stat-card accent-green">
+                <div class="stat-value" id="stats-accuracy">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card accent-blue">
+                <div class="stat-value" id="stats-best-streak">0</div>
+                <div class="stat-label">Best Streak</div>
+            </div>
+        </div>
+
+        <div class="section-title">Accuracy by Subject</div>
+        <div class="chart-container">
+            <canvas id="subject-chart"></canvas>
+        </div>
+
+        <div class="section-title">Last 7 Days — Questions Answered</div>
+        <div class="chart-container">
+            <canvas id="daily-chart"></canvas>
+        </div>
+
+        <div class="section-title">Topic Breakdown</div>
+        <div id="topic-breakdown" class="topic-breakdown"></div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
